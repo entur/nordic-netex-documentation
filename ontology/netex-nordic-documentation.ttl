@@ -289,7 +289,8 @@ nordic:Line
 nordic:LinkSequenceProjection
     doc:description "objects/LinkSequenceProjection/Description_LinkSequenceProjection.md" ;
     doc:table "objects/LinkSequenceProjection/Table_LinkSequenceProjection.md" ;
-    doc:example "objects/LinkSequenceProjection/Example_LinkSequenceProjection.xml" .
+    doc:example "objects/LinkSequenceProjection/Example_LinkSequenceProjection.xml" ;
+    doc:example "objects/LinkSequenceProjection/Example_LinkSequenceProjection_Pos_Observed.xml" .
 
 ## Network (NP)
 nordic:Network
