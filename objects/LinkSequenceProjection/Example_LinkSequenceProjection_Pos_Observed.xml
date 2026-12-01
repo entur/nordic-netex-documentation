@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Observed pattern: the geometry as one gml:pos per point instead of a single gml:posList. Both are valid GML and accepted by the Nordic Profile. -->
+<PublicationDelivery xmlns="http://www.netex.org.uk/netex"
+                     xmlns:gml="http://www.opengis.net/gml/3.2"
+                     version="2.0">
+  <PublicationTimestamp>2026-03-23T12:00:00Z</PublicationTimestamp>
+  <ParticipantRef>NP</ParticipantRef>
+  <dataObjects>
+    <CompositeFrame id="NP:CompositeFrame:LinkProjectionPos" version="1">
+      <frames>
+        <ServiceFrame id="NP:ServiceFrame:LinkProjectionPos" version="1">
+          <serviceLinks>
+            <ServiceLink id="NP:ServiceLink:StopB_to_StopC" version="1">
+              <projections>
+                <LinkSequenceProjection id="NP:LinkSequenceProjection:StopB_to_StopC" version="1">
+                  <gml:LineString gml:id="NP_LSP_StopB_to_StopC" srsName="EPSG:4326">
+                    <gml:pos>59.9155 10.7560</gml:pos>
+                    <gml:pos>59.9162 10.7581</gml:pos>
+                    <gml:pos>59.9170 10.7603</gml:pos>
+                  </gml:LineString>
+                </LinkSequenceProjection>
+              </projections>
+              <FromPointRef ref="NP:ScheduledStopPoint:StopB"/>
+              <ToPointRef ref="NP:ScheduledStopPoint:StopC"/>
+            </ServiceLink>
+          </serviceLinks>
+        </ServiceFrame>
+      </frames>
+    </CompositeFrame>
+  </dataObjects>
+</PublicationDelivery>
