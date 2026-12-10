@@ -1,6 +1,6 @@
 # Table generator prototype
 
-The default scope is **ServiceJourney and StopPlace**. This prototype is not an automatic rewrite of every object page.
+The default scope is **DayTypeAssignment, Line, LinkSequenceProjection, ServiceJourney and StopPlace**: every class whose table is generated. CI checks them with `--check`, and the nightly ontology ingest regenerates them. This is not an automatic rewrite of every object page; a class joins the default scope once its generated table has been reviewed.
 
 ```bash
 python scripts/generate_tables.py

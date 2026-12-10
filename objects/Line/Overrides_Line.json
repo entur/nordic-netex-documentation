@@ -1,0 +1,50 @@
+{
+  "_comment": "Hand-written content for Table_Line.md, carried over from the earlier hand-written table. Used where the ontology has no profile definition; see scripts/generate_tables.md.",
+  "fields": {
+    "@id": {
+      "type": "xsd:ID"
+    },
+    "@version": {
+      "type": "xsd:string"
+    },
+    "TransportMode": {
+      "type": "TransportModeEnumeration"
+    },
+    "TypeOfLineRef/@ref": {
+      "description": "Reference to a TypeOfLine classification"
+    },
+    "Presentation": {
+      "description": "Line colours for display"
+    },
+    "AccessibilityAssessment": {
+      "description": "Line-level accessibility declaration"
+    },
+    "AccessibilityAssessment/@id": {
+      "type": "xsd:ID",
+      "description": "Identifier of the AccessibilityAssessment"
+    },
+    "AccessibilityAssessment/MobilityImpairedAccess": {
+      "description": "Accessibility status: `true`, `false`, `partial`, `unknown`"
+    },
+    "allowedDirections": {
+      "description": "Permitted directions for this line"
+    },
+    "allowedDirections/AllowedLineDirection": {
+      "description": "A direction the line may run in"
+    },
+    "allowedDirections/AllowedLineDirection/@id": {
+      "type": "xsd:ID",
+      "description": "Identifier of the AllowedLineDirection"
+    },
+    "allowedDirections/AllowedLineDirection/DirectionRef/@ref": {
+      "description": "Reference to a Direction"
+    },
+    "documentLinks": {
+      "description": "External information links"
+    },
+    "documentLinks/InfoLink": {
+      "description": "URL to external document (timetable PDF, info page)"
+    }
+  },
+  "structure_note": "AccessibilityAssessment may also carry `limitations/AccessibilityLimitation`, as on StopPlace; the Line examples do not show it."
+}
