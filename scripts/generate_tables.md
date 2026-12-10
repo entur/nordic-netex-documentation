@@ -48,9 +48,12 @@ Because every example is XSD-valid, the generated order must not contradict any 
 | Cardinality | Nordic ProfileMember → Nordic SHACL shape (`NP_*Shape`) → Entur → NeTEx base |
 | Description | Nordic ProfileMember → Entur (profile, then service layers) → Nordic exclusion reason → Manual → Nordic shape description → NeTEx base |
 | Type | NeTEx base (XSD-derived) → Manual, shown as *(manual)* |
+| Allowed values | Nordic ProfileMember → Entur ProfileMember, appended to the description |
 | Link | Generated link to a documented object → Manual |
 
 The Nordic SHACL shapes in `netex-nordic.ttl` (allow, require, exclude) are read for the class that owns each field. A field the profile excludes (`sh:maxCount 0`) is shown as `0..0` with the profile's reason, and the report flags any example that still uses it.
+
+Where the profile allows only part of an XSD enumeration (`profile:allowedValues`), the description ends with `Allowed values:` and the values in the profile's order. Values allowed only by Entur are marked **Entur:** in a Nordic table, and an excluded field lists none. A new value in the profile, such as `schoolAndPublicServiceBus` for BusSubmode (NP-0001), therefore reaches the tables at the next regeneration.
 
 A manual description therefore replaces the generic NeTEx base text, but never a profile definition. The report says when a profile definition shadows a manual description, and when an override has no matching row. Unknown keys stop generation.
 

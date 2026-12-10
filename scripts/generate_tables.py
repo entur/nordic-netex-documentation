@@ -20,7 +20,9 @@ If an Entur sub-profile constrains a field differently from the value shown,
 the cardinality becomes the conditional `*..*`, except for an excluded field:
 `0..0` always stays `0..0`, and its description says it is not used (the
 exclusion's reason, or "Not used."). Rows without a description
-are shown as `?` and listed in the report. Ambiguous shared annotations and
+are shown as `?` and listed in the report. A member's profile:allowedValues
+(Nordic first, then Entur) are appended to the description: the profile
+allows only those values of the XSD enumeration. Ambiguous shared annotations and
 unrepresented substitutions/combined choice constraints are not guessed.
 
 Hand-written content lives in Overrides_<Class>.json next to the examples. A
@@ -52,6 +54,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from rdflib import BNode, Graph, Namespace, RDFS, URIRef
+from rdflib.collection import Collection
 from rdflib.namespace import OWL, SH, SKOS
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -99,6 +102,7 @@ def lc(name: str) -> str:
 class FieldRule:
     card: str | None = None
     definition: str | None = None
+    allowed: tuple[str, ...] | None = None  # profile:allowedValues, in profile order
 
 
 @dataclass
@@ -137,6 +141,7 @@ def load_ontology() -> Ontology:
         rule = FieldRule(
             card=str(profile.value(member, PROFILE.cardinality) or "") or None,
             definition=str(profile.value(member, SKOS.definition) or "") or None,
+            allowed=allowed_values(profile, member),
         )
         target = ont.np if str(node).startswith(NORDIC_NS) else ont.entur
         target[(name, path)] = rule
@@ -176,6 +181,15 @@ def load_ontology() -> Ontology:
     ont.base_shapes = scoped_base_shapes(base)
     ont.base = base
     return ont
+
+
+def allowed_values(g: Graph, member) -> tuple[str, ...] | None:
+    head = g.value(member, PROFILE.allowedValues)
+    return tuple(str(v) for v in Collection(g, head)) if head is not None else None
+
+
+def allowed_text(values: tuple[str, ...], tag: str = "") -> str:
+    return f"{tag}Allowed values: " + ", ".join(f"`{v}`" for v in values) + "."
 
 
 def unique(values):
@@ -548,6 +562,17 @@ def resolve(cls: str, scope: str, path: str, ont: Ontology, manual: dict | None 
         desc, source = "?", "–"
     if excluded and not desc.lower().startswith("not used"):
         desc = f"Not used. {desc}"
+
+    # The profile allows only a subset of the XSD enumeration: say which values.
+    if not excluded:
+        if np_rule and np_rule.allowed:
+            allowed = allowed_text(np_rule.allowed)
+        elif en_rule and en_rule.allowed:
+            allowed = allowed_text(en_rule.allowed, entur_tag)
+        else:
+            allowed = None
+        if allowed:
+            desc = allowed if desc == "?" else f"{desc.rstrip()}{'' if desc.rstrip().endswith('.') else '.'} {allowed}"
 
     if base and base.type:
         typ, typ_manual = base.type, False

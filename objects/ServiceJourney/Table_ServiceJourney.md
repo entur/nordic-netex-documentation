@@ -61,10 +61,10 @@ ServiceJourney
 | Name | MultilingualString | 0..1 | Human-readable name of the journey | Nordic | Name |
 | Description | MultilingualString | 0..1 | Free-text description | Manual | Description |
 | PrivateCode | PrivateCodeStructure | 0..1 | Internal non-public code (e.g., trip or train number) | Nordic | PrivateCode |
-| TransportMode | TransportModeEnumeration *(manual)* | 0..1 | Transport mode, when it differs from the line's (Antu TRANSPORT_MODE_ON_SERVICE_JOURNEY) | Nordic | TransportMode |
+| TransportMode | TransportModeEnumeration *(manual)* | 0..1 | Transport mode, when it differs from the line's (Antu TRANSPORT_MODE_ON_SERVICE_JOURNEY). Allowed values: `coach`, `bus`, `tram`, `rail`, `metro`, `air`, `taxi`, `water`, `cableway`, `funicular`, `snowAndIce`, `unknown`. | Nordic | TransportMode |
 | TransportSubmode | TransportSubmodeStructure | 0..1 | Transport submode, when it differs from the line's (Antu TRANSPORT_SUB_MODE_ON_SERVICE_JOURNEY) | Nordic | TransportSubmode |
-| BusSubmode | BusSubmodeEnumeration | 0..1 | Transport submode (Antu TRANSPORT_SUB_MODE_ON_SERVICE_JOURNEY) | Nordic | TransportSubmode/BusSubmode |
-| RailSubmode | RailSubmodeEnumeration | 0..1 | Transport submode (Antu TRANSPORT_SUB_MODE_ON_SERVICE_JOURNEY) | Nordic | TransportSubmode/RailSubmode |
+| BusSubmode | BusSubmodeEnumeration | 0..1 | Transport submode (Antu TRANSPORT_SUB_MODE_ON_SERVICE_JOURNEY). Allowed values: `airportLinkBus`, `expressBus`, `localBus`, `nightBus`, `railReplacementBus`, `regionalBus`, `schoolBus`, `sightseeingBus`, `shuttleBus`, `schoolAndPublicServiceBus`, `unknown`. | Nordic | TransportSubmode/BusSubmode |
+| RailSubmode | RailSubmodeEnumeration | 0..1 | Transport submode (Antu TRANSPORT_SUB_MODE_ON_SERVICE_JOURNEY). Allowed values: `international`, `interregionalRail`, `local`, `longDistance`, `nightRail`, `airportLinkRail`, `regionalRail`, `touristRailway`, `unknown`. | Nordic | TransportSubmode/RailSubmode |
 | dayTypes | dayTypeRefs_RelStructure | 0..1 | ? | – | dayTypes |
 | [DayTypeRef](../DayType/Table_DayType.md)/@ref | DayTypeRefStructure | 0..n | DayType(s) on which the journey operates | Nordic | dayTypes/DayTypeRef/@ref |
 | [JourneyPatternRef](../JourneyPattern/Table_JourneyPattern.md)/@ref | JourneyPatternRefStructure | 1..1 | Reference to the JourneyPattern defining the stop sequence | Nordic | JourneyPatternRef/@ref |
