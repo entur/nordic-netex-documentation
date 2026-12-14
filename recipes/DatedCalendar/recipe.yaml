@@ -1,0 +1,138 @@
+title: Publish the dates a journey runs
+question: How do I say which dates a journey runs, and leave out a public holiday?
+status: draft
+role: timetable producers
+
+summary: >
+  Describe the journey once as a ServiceJourney. Create one OperatingDay for each date it runs, and one
+  DatedServiceJourney that connects the journey to that date. A date without a DatedServiceJourney is a
+  date the journey does not run.
+
+situation: |
+  Train 1234 runs from Oslo S to Hamar every weekday. In the week of 3 May 2027 it does not run on
+  Thursday 6 May, which is Ascension Day.
+
+  NeTEx has two ways to say this. You can list the dates (OperatingDay and DatedServiceJourney), or
+  describe a pattern with exceptions (DayType, OperatingPeriod and DayTypeAssignment). This recipe lists
+  the dates. A consumer needs no rules to read the result, and every departure gets an id that sales,
+  deviations and real-time can refer to.
+
+use_when:
+  - You publish journeys that are sold, reserved or changed per date.
+  - You know the dates when you publish, including the public holidays.
+
+use_another_recipe_when:
+  - The journey is already published and must be changed on one date. See
+    [Replace part of a train journey with a bus](../PartialReplacement/Recipe_PartialReplacement.md).
+  - Seats are reserved on the journey. Start here, then continue with
+    [Sell seats on a departure](../SeatSales/Recipe_SeatSales.md).
+
+examples:
+  main: Example_DatedCalendar.xml
+
+steps:
+  - title: Describe the journey once
+    text: |
+      Create one ServiceJourney with the stops and the times. It is the template for every date the
+      train runs. Leave out `dayTypes`. The dates come from the dated journeys in step 3, and two
+      sources of dates can disagree.
+    show:
+      example: main
+      xpath: "//n:ServiceJourney"
+      collapse: [passingTimes]
+    basis:
+      - profile: ServiceJourney/JourneyPatternRef/@ref
+      - profile: ServiceJourney/dayTypes/DayTypeRef/@ref
+      - practice: Leave out `dayTypes` on a ServiceJourney that has DatedServiceJourneys.
+
+  - title: Create one OperatingDay for each date
+    text: |
+      An OperatingDay is one calendar date. Create one for each date the train runs, and use the date
+      as the key of the id. The same day then has the same id in every delivery.
+    show:
+      example: main
+      xpath: "//n:OperatingDay"
+      limit: 2
+    basis:
+      - profile: OperatingDay/CalendarDate
+      - practice: Use the date as the key of the OperatingDay id (`NP:OperatingDay:2027-05-03`).
+
+  - title: Create one DatedServiceJourney for each journey and date
+    text: |
+      A DatedServiceJourney says that this journey runs on this day. It carries no stops and no times
+      of its own. It only points to the ServiceJourney and to the OperatingDay. Build its id from the
+      journey and the date, and keep that id in every later delivery.
+    show:
+      example: main
+      xpath: "//n:DatedServiceJourney"
+      limit: 2
+    basis:
+      - profile: DatedServiceJourney/ServiceJourneyRef/@ref
+      - profile: DatedServiceJourney/OperatingDayRef/@ref
+      - practice: Build the DatedServiceJourney id from the journey and the date, and never change it.
+
+  - title: Leave out the dates the journey does not run
+    text: |
+      Train 1234 does not run on 6 May, so there is no DatedServiceJourney for that date. You do not
+      need an OperatingDay for it either. This only applies to a date that has never been published.
+      A date that is already published is changed, not removed.
+    show:
+      example: main
+      xpath: "//n:operatingDays"
+    basis:
+      - practice: A date that was never published has no DatedServiceJourney. A published
+          DatedServiceJourney is never removed. It gets `ServiceAlteration` and a new version instead.
+
+objects:
+  DatedServiceJourney: One per journey and date. Its id is the key for that departure.
+  ServiceJourney: The journey, described once, with stops and times.
+  OperatingDay: One per date the journey runs.
+
+avoid:
+  - Do not add `dayTypes` to the ServiceJourney as well. A consumer cannot know which source wins
+    when the two disagree.
+  - Do not create a DatedServiceJourney with `ServiceAlteration` set to `cancellation` for a date that
+    was never planned. A cancellation says that a published journey was withdrawn.
+  - Do not create two DatedServiceJourneys for the same ServiceJourney and OperatingDay.
+  - Do not reuse a DatedServiceJourney id for another date or another journey.
+
+consumer:
+  - question: Which dates does train 1234 run?
+    answer: Find the DatedServiceJourneys whose `ServiceJourneyRef` points to the journey. Follow each
+      `OperatingDayRef` and read `CalendarDate`. Skip a journey whose `ServiceAlteration` is
+      `cancellation` or `replaced`.
+  - question: Does it run on 6 May?
+    answer: No. No DatedServiceJourney for the journey points to an OperatingDay with that date.
+  - question: When does it leave Oslo S on 4 May?
+    answer: The DatedServiceJourney has no times. Follow `ServiceJourneyRef` and read the
+      `TimetabledPassingTime` for the stop.
+  - question: Which id identifies the departure on 4 May in sales and real-time?
+    answer: The `id` of the DatedServiceJourney, here `NP:DatedServiceJourney:1234_2027-05-04`.
+
+leaves_out:
+  - The link from each ScheduledStopPoint to a quay in the national stop register
+    (PassengerStopAssignment). See
+    [Stop Infrastructure](../../guides/StopInfrastructure/StopInfrastructure_Guide.md).
+  - Journeys that run past midnight. They need a recipe of their own.
+
+open_points:
+  - Is it right to leave out `dayTypes` when DatedServiceJourneys are delivered? The profile allows
+    `0..n`, so today both are valid.
+  - Is a missing DatedServiceJourney the right way to say that a journey does not run on a known
+    public holiday, or should the producer deliver a cancellation?
+  - Which OperatingDay does a journey belong to when it departs after midnight?
+  - Are the id patterns for OperatingDay and DatedServiceJourney a convention we want to recommend?
+
+related:
+  - label: Calendar
+    path: ../../guides/Calendar/Calendar_Guide.md
+    note: Explains both calendar models and when each one is used
+  - label: DatedServiceJourney
+    path: ../../objects/DatedServiceJourney/Table_DatedServiceJourney.md
+    note: Element-level specification
+  - label: OperatingDay
+    path: ../../objects/OperatingDay/Table_OperatingDay.md
+    note: Element-level specification
+  - label: ServiceJourney
+    path: ../../objects/ServiceJourney/Table_ServiceJourney.md
+    note: Element-level specification

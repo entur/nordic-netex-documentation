@@ -1,0 +1,162 @@
+title: Sell seats on a departure
+question: How do I publish a departure so that seats can be reserved on it?
+status: draft
+role: timetable producers who sell with seat reservation
+
+summary: >
+  Give every departure in the sales window its own DatedServiceJourney, and never change its id. Seat
+  reservations are stored against that id. Point each DatedServiceJourney to the TrainBlock that runs that
+  day, so the seats on sale are the seats on the train.
+
+situation: |
+  Train 1234 from Oslo S to Hamar is sold with seat reservation. On Thursday 13 May 2027 it runs with
+  one three-car set. On Friday 14 May more people travel, so it runs with two sets coupled together.
+
+  A traveller who reserves a seat must get a seat that exists on the train that runs that day. The
+  sales system therefore needs two things from the timetable data. It needs a stable key for each
+  departure, and it needs to know which train formation runs on each date.
+
+use_when:
+  - Seats, berths or other limited places are reserved on the journey.
+  - The train formation can differ from date to date.
+
+use_another_recipe_when:
+  - You only need to say which dates the journey runs. See
+    [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md).
+  - A departure that is on sale must be replaced or cancelled. See
+    [Replace part of a train journey with a bus](../PartialReplacement/Recipe_PartialReplacement.md).
+
+examples:
+  main: Example_SeatSales.xml
+
+steps:
+  - title: Create one DatedServiceJourney for each departure on sale
+    text: |
+      Follow [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md) for every
+      date in the sales window. The id of the DatedServiceJourney is the sales key. A departure
+      without a DatedServiceJourney cannot have seat reservations.
+    show:
+      example: main
+      xpath: "//n:DatedServiceJourney"
+    basis:
+      - source:
+          text: Dated service journeys are required when you offer seat reservations. Entur stores the
+            reservations against the DatedServiceJourney id.
+          label: Requirements for timetable data
+          url: https://developer.entur.no/guides/sell-your-tickets/2-timetable-data
+      - profile: DatedServiceJourney/@id
+
+  - title: Keep the id, and change the version
+    text: |
+      Once a departure is on sale, its DatedServiceJourney id must not change and must not disappear.
+      Make every later change on the same id, and increase `version` by one. The sales system
+      compares the version with the one it sold against, and then checks whether the change matters
+      to each ticket holder.
+    basis:
+      - profile: DatedServiceJourney/@version
+      - practice: A DatedServiceJourney that has been published within the sales window is never
+          removed, and every change to it increases its version by one.
+
+  - title: Keep the stops in order
+    text: |
+      A seat is sold for a stretch, from one stop to another. The stretches come from the stops of
+      the JourneyPattern, in the order given by `order`. Mark a stop where travellers cannot board or
+      cannot alight, so that no seat is sold from or to it.
+    show:
+      example: main
+      xpath: "//n:JourneyPattern"
+    basis:
+      - profile: JourneyPattern/pointsInSequence/StopPointInJourneyPattern/@order
+      - service: [StopPointInJourneyPattern, "@order"]
+
+  - title: Point each departure to the train that runs that day
+    text: |
+      Add `TrainBlockRef` to the DatedServiceJourney, not to the ServiceJourney. The formation
+      belongs to the date. Here Thursday points to the block with one set, and Friday to the block
+      with two sets.
+    show:
+      example: main
+      xpath: "//n:DatedServiceJourney/n:TrainBlockRef"
+    basis:
+      - profile: DatedServiceJourney/BlockRef/@ref
+      - service: [DatedServiceJourney, blockRef]
+
+  - title: Describe the formation
+    text: |
+      A TrainBlock says which formation runs which part of the journey. Its TrainBlockPart points to a
+      CompoundTrain, which lists the train sets in order from the front. Each Train lists its cars,
+      and each car is a TrainElement in the central rolling stock registry. A TrainBlock has no
+      date, so reuse it for every date with the same formation.
+    show:
+      example: main
+      xpath: "//n:CompoundTrain[@id='NP:CompoundTrain:R10_double'] | //n:TrainBlock[@id='NP:TrainBlock:1234_double']"
+    basis:
+      - service: [TrainInCompoundTrain_VersionedChildStructure, trainRef]
+      - service: [TrainComponent, trainElementRef]
+      - practice: Create one TrainBlock for each formation, not one for each date.
+
+objects:
+  DatedServiceJourney: The sales key. One per departure and date, pointing to the block of that day.
+  ServiceJourney: The journey, with stops and times.
+  JourneyPattern: The stops in order. The stretches that seats are sold for.
+  TrainBlock: Which formation runs the journey. Reused across dates.
+  CompoundTrain: The train sets coupled together, in order from the front.
+  Train: One train set and its cars.
+
+avoid:
+  - Do not put `TrainBlockRef` on the ServiceJourney. The schema allows it, but the formation then
+    applies to every date.
+  - Do not create a new DatedServiceJourney when the formation changes. Point the same
+    DatedServiceJourney to another TrainBlock, and increase its version.
+  - Do not remove a DatedServiceJourney that is on sale. Reservations stored against its id lose
+    their departure.
+  - Do not create one TrainBlock for each date when the formation is the same.
+
+consumer:
+  - question: Which key do I store a seat reservation against?
+    answer: The `id` of the DatedServiceJourney, here `NP:DatedServiceJourney:1234_2027-05-14`.
+  - question: Which cars run on 14 May, and in which order?
+    answer: Follow `TrainBlockRef` on the DatedServiceJourney, then `CompoundTrainRef` on the
+      TrainBlockPart. Read each `TrainInCompoundTrain` by `order`, follow `TrainRef`, and read each
+      `TrainComponent` by `order`. `TrainElementRef` identifies the car in the rolling stock registry.
+  - question: Between which stops can a seat be sold?
+    answer: Read the stops of the JourneyPattern by `order`. A stop with `ForBoarding` set to `false`
+      cannot be the start of a stretch, and a stop with `ForAlighting` set to `false` cannot be the end.
+  - question: Has the departure changed since I sold a ticket?
+    answer: Compare `version` on the DatedServiceJourney with the version you stored. If it is higher,
+      compare the fields to find out what changed.
+
+leaves_out:
+  - The seat map of each car. It belongs to the rolling stock registry, not to the timetable data.
+  - Quotas and prices. They belong to the sales systems, not to the timetable data.
+  - The operational train number. See
+    [Rolling Stock](../../guides/RollingStock/RollingStock_Guide.md).
+  - The link from each ScheduledStopPoint to a quay in the national stop register
+    (PassengerStopAssignment).
+
+open_points:
+  - This recipe reads "extended sales" as sales with seat reservation. Is that the right scope, or
+    should quota-based sales without a seat map be a recipe of its own? The Inventory sub-profile
+    does not need a TrainBlock.
+  - The reference table for DatedServiceJourney names the element `BlockRef`. The validated Rolling
+    Stock example uses `TrainBlockRef`, and so does this recipe. Which one do we recommend?
+  - The ids of the cars (`PEN:TrainElement:DemoCarA`) are invented. What does an id in the central
+    registry look like?
+  - How long is the sales window, and does "never removed" apply from the first publication?
+
+related:
+  - label: Rolling Stock
+    path: ../../guides/RollingStock/RollingStock_Guide.md
+    note: The full chain from journey to rolling stock, and train numbers
+  - label: DatedServiceJourney
+    path: ../../objects/DatedServiceJourney/Table_DatedServiceJourney.md
+    note: Element-level specification
+  - label: TrainBlock
+    path: ../../objects/TrainBlock/Table_TrainBlock.md
+    note: Element-level specification
+  - label: CompoundTrain
+    path: ../../objects/CompoundTrain/Table_CompoundTrain.md
+    note: Element-level specification
+  - label: Requirements for timetable data
+    path: https://developer.entur.no/guides/sell-your-tickets/2-timetable-data
+    note: What Entur's sales channels need from the timetable

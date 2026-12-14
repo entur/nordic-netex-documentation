@@ -1,0 +1,170 @@
+title: Replace part of a train journey with a bus
+question: How do I show that a bus replaces a train on part of its route?
+status: draft
+role: timetable producers
+
+summary: >
+  Keep the original journey, with its id and all its stops, and set it to `replaced` with a new version.
+  Add one new journey for each stretch: the bus, and the shortened train. Each new journey is planned,
+  and points back to the original with `replacedJourneys`.
+
+situation: |
+  Train 1234 from Oslo S to Hamar is on sale for Saturday 8 May 2027. Track work then closes the line
+  between Oslo S and Lillestrøm that day. A bus runs from Oslo to Lillestrøm, and the train runs from
+  Lillestrøm to Hamar.
+
+  Travellers who hold a ticket for train 1234 must be able to find what to take instead. Sales,
+  journey planners and real-time systems all hold the id of the original journey. The change must
+  therefore start from that journey, and lead to its replacements.
+
+use_when:
+  - A published journey does not run as planned on a date, and other journeys take over.
+  - The stretch is divided between vehicles or modes, for example a bus and a shortened train.
+
+use_another_recipe_when:
+  - The date has never been published. Leave it out instead. See
+    [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md).
+
+examples:
+  before: Example_PartialReplacement_Before.xml
+  after: Example_PartialReplacement_After.xml
+
+compare:
+  before: before
+  after: after
+  classes: [DatedServiceJourney, ServiceJourney, JourneyPattern]
+
+steps:
+  - title: Start from the published journey
+    text: |
+      This is the journey as it was published and sold. `ServiceAlteration` is left out, which means
+      that the journey is planned.
+    show:
+      example: before
+      xpath: "//n:DatedServiceJourney"
+    basis:
+      - profile: DatedServiceJourney/ServiceAlteration
+
+  - title: Set the original journey to replaced
+    text: |
+      Keep the id, and increase `version` by one. Set `ServiceAlteration` to `replaced`. The status
+      always describes the journey it sits on, so `replaced` goes on the original, not on the new
+      journeys. Keep the ServiceJourney with all its stops, including the stops on the closed stretch.
+      Tickets were sold against it.
+    show:
+      example: after
+      xpath: "//n:DatedServiceJourney[n:ServiceAlteration]"
+    basis:
+      - profile: DatedServiceJourney/@version
+      - practice: A journey is set to `replaced` as a whole, also when only part of the stretch is
+          closed, and it keeps all its stops.
+
+  - title: Add the bus as a journey of its own
+    text: |
+      The bus has other stops and other times than the train, so it gets its own ServiceJourney and
+      JourneyPattern. Set the mode on the ServiceJourney. The bus stays on the same Line as the
+      train, because it is the same line being operated and the same tickets apply.
+    show:
+      example: after
+      xpath: "//n:ServiceJourney[n:TransportMode='bus']"
+      collapse: [passingTimes]
+    basis:
+      - practice: A replacement bus stays on the Line of the train, with `TransportMode` set to `bus`
+          and `BusSubmode` set to `railReplacementBus` on the ServiceJourney.
+
+  - title: Add the shortened train
+    text: |
+      The train that runs from Lillestrøm is also a new journey, with a shortened JourneyPattern. It
+      keeps the commercial train number in `PublicCode`, because travellers still look for train 1234.
+    show:
+      example: after
+      xpath: "//n:ServiceJourney[@id='NP:ServiceJourney:R10_1234_LLS']"
+      collapse: [passingTimes]
+    basis:
+      - practice: Each stretch of the original is covered by its own new journey. Together the new
+          journeys serve every stop of the original.
+
+  - title: Point the new journeys back to the original
+    text: |
+      Give each new journey a DatedServiceJourney with `replacedJourneys` that points to the original.
+      Leave out `ServiceAlteration` on them. They are the journeys travellers should use, so they are
+      planned. Without the reference back there is no replacement in the data, only an unrelated new
+      journey.
+    show:
+      example: after
+      xpath: "//n:DatedServiceJourney[n:replacedJourneys]"
+    basis:
+      - profile: DatedServiceJourney/replacedJourneys/DatedVehicleJourneyRef/@ref
+      - practice: The reference sits on the new journey and points to the original, never the other
+          way. It always points to the first original, not to another replacement.
+
+  - title: Deliver the change as a whole
+    text: |
+      Deliver the original and its replacements in the same delivery. A journey that is `replaced`
+      with nothing pointing to it can only be read as a cancellation. If the alternative is not known
+      yet, set the original to `cancellation` first. Change it to `replaced`, with a new version, in
+      the delivery that adds the replacements.
+    basis:
+      - practice: The `replaced` status and the journeys that reference it are published together.
+
+objects:
+  DatedServiceJourney: The original gets the status. The new ones point back to it.
+  ServiceJourney: Stops, times and mode. Unchanged for the original, new for the bus and the shortened train.
+  JourneyPattern: The stops of each journey. Unchanged for the original.
+  OperatingDay: The date. The original and its replacements share it.
+  Line: The same line for the train and the replacement bus.
+
+avoid:
+  - Do not put `replaced` on the new journey. It belongs on the journey that does not run as planned.
+  - Do not remove the original, and do not remove its stops on the closed stretch.
+  - Do not give the original a new id. Sales and real-time hold the old one.
+  - Do not use `cancellation` when another journey takes over. A cancellation says there is no
+    alternative.
+  - Do not move the replacement bus to a bus line of its own.
+  - Do not let a replacement point to another replacement.
+
+consumer:
+  - question: Does train 1234 run on 8 May?
+    answer: Not as planned. Its DatedServiceJourney has `ServiceAlteration` set to `replaced`.
+  - question: What does the traveller take instead?
+    answer: Find every DatedServiceJourney whose `replacedJourneys` contains the id of the original.
+      Read stops, times and `PublicCode` from the ServiceJourney of each one.
+  - question: Which stretch is by bus?
+    answer: Among the replacements, find the ServiceJourneys with `TransportMode` set to `bus`, and
+      read their stops.
+  - question: How do I notice that the journey changed?
+    answer: The `version` of the original DatedServiceJourney is higher than the one you hold. Its id
+      is the same.
+  - question: Is a ticket sold for train 1234 still connected to a journey?
+    answer: Yes. The original keeps its id and all its stops. The replacements are the candidates for
+      rebooking.
+
+leaves_out:
+  - The transfer between the bus and the shortened train. See
+    [Interchange](../../guides/Interchange/Interchange_Guide.md).
+  - The reason for the change, as text to travellers. See
+    [Passenger Information](../../guides/PassengerInformation/PassengerInformation_Guide.md).
+  - The link from each ScheduledStopPoint to a quay in the national stop register
+    (PassengerStopAssignment).
+  - Related situations that need recipes of their own. Several buses for one train, an extra stop on
+    the replacement, a cancellation without alternative, an extra journey, and a revert.
+
+open_points:
+  - The rules follow the draft deviation handling guide (branch `docs/deviation-handling-guide`),
+    which is not merged yet.
+  - Should the replacement bus have its own identifier (`B101`), or carry the commercial train
+    number? The guide draft leaves this open.
+
+related:
+  - label: Calendar
+    path: ../../guides/Calendar/Calendar_Guide.md
+    note: OperatingDay and DatedServiceJourney
+  - label: Interchange
+    path: ../../guides/Interchange/Interchange_Guide.md
+    note: The transfer between the replacement bus and the train
+  - label: DatedServiceJourney
+    path: ../../objects/DatedServiceJourney/Table_DatedServiceJourney.md
+    note: Element-level specification
+  - label: ServiceJourney
+    path: ../../objects/ServiceJourney/Table_ServiceJourney.md
+    note: Element-level specification

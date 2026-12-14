@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Recipe: Replace part of a train journey with a bus (recipes/PartialReplacement).
+  State BEFORE the track work is known. Compare with Example_PartialReplacement_After.xml.
+
+  Fictional regional train 1234 on line R10, Oslo S – Lillestrøm – Eidsvoll – Hamar,
+  on Saturday 8 May 2027. The train is planned and has been on sale since this delivery.
+-->
+<PublicationDelivery xmlns="http://www.netex.org.uk/netex" version="1.15:NO-NeTEx-networktimetable:1.5">
+  <PublicationTimestamp>2027-03-01T10:00:00</PublicationTimestamp>
+  <ParticipantRef>NP</ParticipantRef>
+  <dataObjects>
+    <CompositeFrame id="NP:CompositeFrame:R10" version="1">
+      <validityConditions>
+        <AvailabilityCondition id="NP:AvailabilityCondition:R10" version="1">
+          <FromDate>2027-05-08T00:00:00</FromDate>
+          <ToDate>2027-05-09T00:00:00</ToDate>
+        </AvailabilityCondition>
+      </validityConditions>
+      <codespaces>
+        <Codespace id="np">
+          <Xmlns>NP</Xmlns>
+          <XmlnsUrl>http://www.rutebanken.org/ns/np</XmlnsUrl>
+        </Codespace>
+      </codespaces>
+      <FrameDefaults>
+        <DefaultLocale>
+          <TimeZone>Europe/Oslo</TimeZone>
+          <DefaultLanguage>no</DefaultLanguage>
+        </DefaultLocale>
+      </FrameDefaults>
+      <frames>
+
+        <ResourceFrame id="NP:ResourceFrame:R10" version="1">
+          <organisations>
+            <Authority id="NP:Authority:NordicRail" version="1">
+              <CompanyNumber>999999999</CompanyNumber>
+              <Name>Nordic Rail</Name>
+              <LegalName>Nordic Rail AS (fictional)</LegalName>
+              <ContactDetails>
+                <Url>https://example.org</Url>
+              </ContactDetails>
+              <OrganisationType>authority</OrganisationType>
+            </Authority>
+            <Operator id="NP:Operator:NordicRail" version="1">
+              <CompanyNumber>999999999</CompanyNumber>
+              <Name>Nordic Rail</Name>
+              <LegalName>Nordic Rail AS (fictional)</LegalName>
+              <ContactDetails>
+                <Url>https://example.org</Url>
+              </ContactDetails>
+              <OrganisationType>operator</OrganisationType>
+              <CustomerServiceContactDetails>
+                <Url>https://example.org/customer-service</Url>
+              </CustomerServiceContactDetails>
+            </Operator>
+          </organisations>
+        </ResourceFrame>
+
+        <ServiceFrame id="NP:ServiceFrame:R10" version="1">
+          <Network id="NP:Network:NordicRail" version="1">
+            <Name>Nordic Rail</Name>
+            <AuthorityRef ref="NP:Authority:NordicRail" version="1"/>
+          </Network>
+          <routePoints>
+            <RoutePoint id="NP:RoutePoint:OSL" version="1">
+              <projections>
+                <PointProjection id="NP:PointProjection:OSL" version="1">
+                  <ProjectToPointRef ref="NP:ScheduledStopPoint:OSL" version="1"/>
+                </PointProjection>
+              </projections>
+            </RoutePoint>
+            <RoutePoint id="NP:RoutePoint:LLS" version="1">
+              <projections>
+                <PointProjection id="NP:PointProjection:LLS" version="1">
+                  <ProjectToPointRef ref="NP:ScheduledStopPoint:LLS" version="1"/>
+                </PointProjection>
+              </projections>
+            </RoutePoint>
+            <RoutePoint id="NP:RoutePoint:EVL" version="1">
+              <projections>
+                <PointProjection id="NP:PointProjection:EVL" version="1">
+                  <ProjectToPointRef ref="NP:ScheduledStopPoint:EVL" version="1"/>
+                </PointProjection>
+              </projections>
+            </RoutePoint>
+            <RoutePoint id="NP:RoutePoint:HMR" version="1">
+              <projections>
+                <PointProjection id="NP:PointProjection:HMR" version="1">
+                  <ProjectToPointRef ref="NP:ScheduledStopPoint:HMR" version="1"/>
+                </PointProjection>
+              </projections>
+            </RoutePoint>
+          </routePoints>
+          <routes>
+            <Route id="NP:Route:R10_OSL_HMR" version="1">
+              <Name>Oslo S – Hamar</Name>
+              <LineRef ref="NP:Line:R10" version="1"/>
+              <pointsInSequence>
+                <PointOnRoute id="NP:PointOnRoute:R10_OSL_HMR_1" version="1" order="1">
+                  <RoutePointRef ref="NP:RoutePoint:OSL" version="1"/>
+                </PointOnRoute>
+                <PointOnRoute id="NP:PointOnRoute:R10_OSL_HMR_2" version="1" order="2">
+                  <RoutePointRef ref="NP:RoutePoint:LLS" version="1"/>
+                </PointOnRoute>
+                <PointOnRoute id="NP:PointOnRoute:R10_OSL_HMR_3" version="1" order="3">
+                  <RoutePointRef ref="NP:RoutePoint:EVL" version="1"/>
+                </PointOnRoute>
+                <PointOnRoute id="NP:PointOnRoute:R10_OSL_HMR_4" version="1" order="4">
+                  <RoutePointRef ref="NP:RoutePoint:HMR" version="1"/>
+                </PointOnRoute>
+              </pointsInSequence>
+            </Route>
+          </routes>
+          <lines>
+            <Line id="NP:Line:R10" version="1">
+              <Name>Oslo S – Hamar</Name>
+              <TransportMode>rail</TransportMode>
+              <TransportSubmode>
+                <RailSubmode>regionalRail</RailSubmode>
+              </TransportSubmode>
+              <PublicCode>R10</PublicCode>
+              <OperatorRef ref="NP:Operator:NordicRail" version="1"/>
+              <RepresentedByGroupRef ref="NP:Network:NordicRail" version="1"/>
+            </Line>
+          </lines>
+          <destinationDisplays>
+            <DestinationDisplay id="NP:DestinationDisplay:HMR" version="1">
+              <FrontText>Hamar</FrontText>
+            </DestinationDisplay>
+          </destinationDisplays>
+          <scheduledStopPoints>
+            <ScheduledStopPoint id="NP:ScheduledStopPoint:OSL" version="1">
+              <Name>Oslo S</Name>
+            </ScheduledStopPoint>
+            <ScheduledStopPoint id="NP:ScheduledStopPoint:LLS" version="1">
+              <Name>Lillestrøm</Name>
+            </ScheduledStopPoint>
+            <ScheduledStopPoint id="NP:ScheduledStopPoint:EVL" version="1">
+              <Name>Eidsvoll</Name>
+            </ScheduledStopPoint>
+            <ScheduledStopPoint id="NP:ScheduledStopPoint:HMR" version="1">
+              <Name>Hamar</Name>
+            </ScheduledStopPoint>
+          </scheduledStopPoints>
+          <journeyPatterns>
+            <JourneyPattern id="NP:JourneyPattern:R10_OSL_HMR" version="1">
+              <Name>Oslo S – Hamar</Name>
+              <RouteRef ref="NP:Route:R10_OSL_HMR" version="1"/>
+              <pointsInSequence>
+                <StopPointInJourneyPattern id="NP:StopPointInJourneyPattern:R10_OSL_HMR_OSL" version="1" order="1">
+                  <ScheduledStopPointRef ref="NP:ScheduledStopPoint:OSL" version="1"/>
+                  <ForAlighting>false</ForAlighting>
+                  <DestinationDisplayRef ref="NP:DestinationDisplay:HMR" version="1"/>
+                </StopPointInJourneyPattern>
+                <StopPointInJourneyPattern id="NP:StopPointInJourneyPattern:R10_OSL_HMR_LLS" version="1" order="2">
+                  <ScheduledStopPointRef ref="NP:ScheduledStopPoint:LLS" version="1"/>
+                </StopPointInJourneyPattern>
+                <StopPointInJourneyPattern id="NP:StopPointInJourneyPattern:R10_OSL_HMR_EVL" version="1" order="3">
+                  <ScheduledStopPointRef ref="NP:ScheduledStopPoint:EVL" version="1"/>
+                </StopPointInJourneyPattern>
+                <StopPointInJourneyPattern id="NP:StopPointInJourneyPattern:R10_OSL_HMR_HMR" version="1" order="4">
+                  <ScheduledStopPointRef ref="NP:ScheduledStopPoint:HMR" version="1"/>
+                  <ForBoarding>false</ForBoarding>
+                </StopPointInJourneyPattern>
+              </pointsInSequence>
+            </JourneyPattern>
+          </journeyPatterns>
+        </ServiceFrame>
+
+        <ServiceCalendarFrame id="NP:ServiceCalendarFrame:R10" version="1">
+          <operatingDays>
+            <OperatingDay id="NP:OperatingDay:2027-05-08" version="1">
+              <CalendarDate>2027-05-08</CalendarDate>
+            </OperatingDay>
+          </operatingDays>
+        </ServiceCalendarFrame>
+
+        <TimetableFrame id="NP:TimetableFrame:R10" version="1">
+          <vehicleJourneys>
+            <ServiceJourney id="NP:ServiceJourney:R10_1234" version="1">
+              <Name>Oslo S – Hamar</Name>
+              <JourneyPatternRef ref="NP:JourneyPattern:R10_OSL_HMR" version="1"/>
+              <PublicCode>1234</PublicCode>
+              <OperatorRef ref="NP:Operator:NordicRail" version="1"/>
+              <LineRef ref="NP:Line:R10" version="1"/>
+              <passingTimes>
+                <TimetabledPassingTime id="NP:TimetabledPassingTime:R10_1234_OSL" version="1">
+                  <StopPointInJourneyPatternRef ref="NP:StopPointInJourneyPattern:R10_OSL_HMR_OSL" version="1"/>
+                  <DepartureTime>08:02:00</DepartureTime>
+                </TimetabledPassingTime>
+                <TimetabledPassingTime id="NP:TimetabledPassingTime:R10_1234_LLS" version="1">
+                  <StopPointInJourneyPatternRef ref="NP:StopPointInJourneyPattern:R10_OSL_HMR_LLS" version="1"/>
+                  <ArrivalTime>08:13:00</ArrivalTime>
+                  <DepartureTime>08:14:00</DepartureTime>
+                </TimetabledPassingTime>
+                <TimetabledPassingTime id="NP:TimetabledPassingTime:R10_1234_EVL" version="1">
+                  <StopPointInJourneyPatternRef ref="NP:StopPointInJourneyPattern:R10_OSL_HMR_EVL" version="1"/>
+                  <ArrivalTime>08:34:00</ArrivalTime>
+                  <DepartureTime>08:35:00</DepartureTime>
+                </TimetabledPassingTime>
+                <TimetabledPassingTime id="NP:TimetabledPassingTime:R10_1234_HMR" version="1">
+                  <StopPointInJourneyPatternRef ref="NP:StopPointInJourneyPattern:R10_OSL_HMR_HMR" version="1"/>
+                  <ArrivalTime>09:20:00</ArrivalTime>
+                </TimetabledPassingTime>
+              </passingTimes>
+            </ServiceJourney>
+
+            <!-- ServiceAlteration is left out: the journey is planned. -->
+            <DatedServiceJourney id="NP:DatedServiceJourney:1234_2027-05-08" version="1">
+              <ServiceJourneyRef ref="NP:ServiceJourney:R10_1234" version="1"/>
+              <OperatingDayRef ref="NP:OperatingDay:2027-05-08" version="1"/>
+            </DatedServiceJourney>
+          </vehicleJourneys>
+        </TimetableFrame>
+      </frames>
+    </CompositeFrame>
+  </dataObjects>
+</PublicationDelivery>

@@ -83,7 +83,7 @@ def find_xml_files() -> list[Path]:
             paths.update(Path(p) for p in glob.glob(pattern, recursive=True))
         return sorted(p for p in paths if p.suffix.lower() == ".xml" and p.is_file())
 
-    patterns = ["frames/**/*.xml", "objects/**/*.xml", "guides/**/*.xml"]
+    patterns = ["frames/**/*.xml", "objects/**/*.xml", "guides/**/*.xml", "recipes/**/*.xml"]
     xml_files = []
     for pattern in patterns:
         xml_files.extend(REPO_ROOT.glob(pattern))

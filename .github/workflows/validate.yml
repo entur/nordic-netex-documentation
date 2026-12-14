@@ -64,6 +64,33 @@ jobs:
       - name: Check Table files and Description structure trees
         run: python scripts/generate_tables.py --check
 
+  recipes:
+    name: Cookbook recipes up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install rdflib lxml pyyaml
+
+      - name: Cache NeTEx XSD
+        uses: actions/cache@v6
+        with:
+          path: .xsd-cache
+          key: netex-xsd-v2.0.0
+
+      - name: Test the recipe checks
+        run: python -m unittest discover -s tests -p test_generate_recipes.py -v
+
+      - name: Check recipe examples and generated recipe pages
+        run: python scripts/generate_recipes.py --check
+
   validate-xml:
     name: XML schema validation
     runs-on: ubuntu-latest
