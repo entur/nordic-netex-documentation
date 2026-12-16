@@ -18,7 +18,7 @@
 
 - **Cookbook**
   - [All recipes](/recipes/README.md)
-  - [Publish the dates a journey runs](/recipes/DatedCalendar/Recipe_DatedCalendar.md)
+  - [Publish a journey on specific dates](/recipes/DatedCalendar/Recipe_DatedCalendar.md)
   - [Sell seats on a departure](/recipes/SeatSales/Recipe_SeatSales.md)
   - [Replace part of a train journey with a bus](/recipes/PartialReplacement/Recipe_PartialReplacement.md)
 

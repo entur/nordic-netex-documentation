@@ -164,6 +164,20 @@ class Excerpt(Examples):
         self.assertIn("<!-- … and 1 more DatedServiceJourney -->", text)
 
 
+class Status(unittest.TestCase):
+    def test_draft_may_have_open_points(self):
+        gr.check_status({"status": "draft", "open_points": ["Which id pattern?"]}, "recipe.yaml")
+
+    def test_verified_cannot_have_open_points(self):
+        with self.assertRaises(gr.RecipeError):
+            gr.check_status({"status": "verified", "open_points": ["Which id pattern?"]}, "recipe.yaml")
+        gr.check_status({"status": "verified"}, "recipe.yaml")
+
+    def test_unknown_status(self):
+        with self.assertRaises(gr.RecipeError):
+            gr.check_status({"status": "reviewed"}, "recipe.yaml")
+
+
 class Recipes(unittest.TestCase):
     """The recipes in the repository pass their checks and cite rules that exist."""
 
@@ -178,7 +192,10 @@ class Recipes(unittest.TestCase):
             with self.subTest(recipe=folder.name):
                 recipe = gr.load_recipe(folder)
                 gr.run_checks(recipe, self.ont, None)
-                self.assertIn("## Steps", gr.render(recipe, self.ont))
+                page = gr.render(recipe, self.ont)
+                order = [page.index(h) for h in ("| At a glance |", "## Situation", "## The result", "## Steps",
+                                                 "## Reading the data", "## Technical reference")]
+                self.assertEqual(order, sorted(order))
 
     def test_profile_check_finds_a_missing_required_element(self):
         recipe = gr.load_recipe(gr.RECIPES_DIR / "DatedCalendar")

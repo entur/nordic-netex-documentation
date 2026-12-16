@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Recipe: Publish the dates a journey runs (recipes/DatedCalendar).
+  Recipe: Publish a journey on specific dates (recipes/DatedCalendar).
   Fictional regional train 1234 on line R10, Oslo S – Lillestrøm – Eidsvoll – Hamar.
   It runs Monday to Friday in week 18 of 2027, except Thursday 6 May (Ascension Day).
 

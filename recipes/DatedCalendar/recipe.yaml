@@ -1,7 +1,7 @@
-title: Publish the dates a journey runs
-question: How do I say which dates a journey runs, and leave out a public holiday?
+title: Publish a journey on specific dates
+question: How do I publish a journey on specific dates, so that every departure has its own id?
 status: draft
-role: timetable producers
+role: Timetable producers
 
 summary: >
   Describe the journey once as a ServiceJourney. Create one OperatingDay for each date it runs, and one
@@ -9,23 +9,38 @@ summary: >
   date the journey does not run.
 
 situation: |
-  Train 1234 runs from Oslo S to Hamar every weekday. In the week of 3 May 2027 it does not run on
+  Train 1234 runs from Oslo S to Hamar. Seats are reserved on it, and a single departure can be
+  replaced or cancelled. Sales, deviation handling and real-time therefore need an id for the
+  departure on each date. In the week of 3 May 2027 the train runs Monday to Friday, except
   Thursday 6 May, which is Ascension Day.
 
-  NeTEx has two ways to say this. You can list the dates (OperatingDay and DatedServiceJourney), or
-  describe a pattern with exceptions (DayType, OperatingPeriod and DayTypeAssignment). This recipe lists
-  the dates. A consumer needs no rules to read the result, and every departure gets an id that sales,
-  deviations and real-time can refer to.
+  NeTEx has two ways to say when a journey runs. You can list the dates (OperatingDay and
+  DatedServiceJourney), or describe a pattern with exceptions (DayType, OperatingPeriod and
+  DayTypeAssignment). This recipe lists the dates, because the services above need every departure
+  as an object of its own. For an ordinary timetable that none of these services use, dated
+  journeys add complexity without benefit, and the pattern is the better choice.
 
 use_when:
-  - You publish journeys that are sold, reserved or changed per date.
-  - You know the dates when you publish, including the public holidays.
+  - Departures are sold with reservation, replaced or cancelled one by one, or given a train
+    formation per date.
 
 use_another_recipe_when:
+  - You publish an ordinary timetable, and none of the services above use it. Describe the pattern
+    with DayType instead. That recipe is not written yet. Until then, see
+    [Calendar](../../guides/Calendar/Calendar_Guide.md).
   - The journey is already published and must be changed on one date. See
     [Replace part of a train journey with a bus](../PartialReplacement/Recipe_PartialReplacement.md).
   - Seats are reserved on the journey. Start here, then continue with
     [Sell seats on a departure](../SeatSales/Recipe_SeatSales.md).
+
+prerequisites:
+  - You know the dates when you publish, including the public holidays.
+
+goal:
+  - Train 1234 runs from Oslo S to Hamar.
+  - It runs on 3, 4, 5 and 7 May 2027.
+  - It does not run on 6 May.
+  - Every departure has an id that stays the same in later deliveries.
 
 examples:
   main: Example_DatedCalendar.xml
@@ -84,9 +99,9 @@ steps:
           DatedServiceJourney is never removed. It gets `ServiceAlteration` and a new version instead.
 
 objects:
-  DatedServiceJourney: One per journey and date. Its id is the key for that departure.
-  ServiceJourney: The journey, described once, with stops and times.
-  OperatingDay: One per date the journey runs.
+  ServiceJourney: The journey itself, with its stops and times. Described once.
+  OperatingDay: One calendar date.
+  DatedServiceJourney: Connects the journey to one date. Its id identifies that departure.
 
 avoid:
   - Do not add `dayTypes` to the ServiceJourney as well. A consumer cannot know which source wins

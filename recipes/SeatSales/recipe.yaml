@@ -1,7 +1,7 @@
 title: Sell seats on a departure
 question: How do I publish a departure so that seats can be reserved on it?
 status: draft
-role: timetable producers who sell with seat reservation
+role: Timetable producers who sell with seat reservation
 
 summary: >
   Give every departure in the sales window its own DatedServiceJourney, and never change its id. Seat
@@ -22,9 +22,19 @@ use_when:
 
 use_another_recipe_when:
   - You only need to say which dates the journey runs. See
-    [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md).
+    [Publish a journey on specific dates](../DatedCalendar/Recipe_DatedCalendar.md).
   - A departure that is on sale must be replaced or cancelled. See
     [Replace part of a train journey with a bus](../PartialReplacement/Recipe_PartialReplacement.md).
+
+prerequisites:
+  - The journey is published with a DatedServiceJourney for each date. See
+    [Publish a journey on specific dates](../DatedCalendar/Recipe_DatedCalendar.md).
+  - The cars of the train are registered in the central rolling stock registry.
+
+goal:
+  - Train 1234 is sold with seat reservation on 13 and 14 May 2027.
+  - The reservations for each date are stored against a key that never changes.
+  - On Thursday the train runs with one three-car set, on Friday with two.
 
 examples:
   main: Example_SeatSales.xml
@@ -32,7 +42,7 @@ examples:
 steps:
   - title: Create one DatedServiceJourney for each departure on sale
     text: |
-      Follow [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md) for every
+      Follow [Publish a journey on specific dates](../DatedCalendar/Recipe_DatedCalendar.md) for every
       date in the sales window. The id of the DatedServiceJourney is the sales key. A departure
       without a DatedServiceJourney cannot have seat reservations.
     show:
@@ -96,11 +106,11 @@ steps:
       - practice: Create one TrainBlock for each formation, not one for each date.
 
 objects:
-  DatedServiceJourney: The sales key. One per departure and date, pointing to the block of that day.
-  ServiceJourney: The journey, with stops and times.
-  JourneyPattern: The stops in order. The stretches that seats are sold for.
-  TrainBlock: Which formation runs the journey. Reused across dates.
-  CompoundTrain: The train sets coupled together, in order from the front.
+  ServiceJourney: The journey itself, with its stops and times.
+  JourneyPattern: The stops of the journey, in order. Seats are sold between them.
+  DatedServiceJourney: Connects the journey to one date. Its id is the sales key.
+  TrainBlock: Says which train formation runs the journey. Reused across dates.
+  CompoundTrain: Train sets coupled together, in order from the front.
   Train: One train set and its cars.
 
 avoid:

@@ -1,7 +1,7 @@
 title: Replace part of a train journey with a bus
 question: How do I show that a bus replaces a train on part of its route?
 status: draft
-role: timetable producers
+role: Timetable producers
 
 summary: >
   Keep the original journey, with its id and all its stops, and set it to `replaced` with a new version.
@@ -23,7 +23,18 @@ use_when:
 
 use_another_recipe_when:
   - The date has never been published. Leave it out instead. See
-    [Publish the dates a journey runs](../DatedCalendar/Recipe_DatedCalendar.md).
+    [Publish a journey on specific dates](../DatedCalendar/Recipe_DatedCalendar.md).
+
+prerequisites:
+  - The journey is published with a DatedServiceJourney for the date. See
+    [Publish a journey on specific dates](../DatedCalendar/Recipe_DatedCalendar.md).
+  - You know which journeys take over.
+
+goal:
+  - Train 1234 does not run as planned on 8 May 2027.
+  - A bus runs from Oslo to Lillestrøm, and a train runs from Lillestrøm to Hamar.
+  - A traveller who looks up train 1234 finds both.
+  - A ticket sold for train 1234 still refers to a journey that exists.
 
 examples:
   before: Example_PartialReplacement_Before.xml
@@ -108,11 +119,13 @@ steps:
       - practice: The `replaced` status and the journeys that reference it are published together.
 
 objects:
-  DatedServiceJourney: The original gets the status. The new ones point back to it.
-  ServiceJourney: Stops, times and mode. Unchanged for the original, new for the bus and the shortened train.
-  JourneyPattern: The stops of each journey. Unchanged for the original.
-  OperatingDay: The date. The original and its replacements share it.
-  Line: The same line for the train and the replacement bus.
+  DatedServiceJourney: Connects a journey to one date. The original gets the status, and the new ones
+    point back to it.
+  ServiceJourney: A journey with its stops, times and mode. One for the original, one for the bus and
+    one for the shortened train.
+  JourneyPattern: The stops of a journey, in order.
+  OperatingDay: One calendar date. The original and its replacements share it.
+  Line: The line. The train and the replacement bus are on the same one.
 
 avoid:
   - Do not put `replaced` on the new journey. It belongs on the journey that does not run as planned.
