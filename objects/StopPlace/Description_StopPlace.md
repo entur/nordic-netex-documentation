@@ -52,7 +52,7 @@ The **StopPlace** represents a named physical or virtual location where passenge
 📄 BusSubmode (0..1)
 📄 OtherTransportModes (0..1)
 📁 tariffZones (0..1)
-   └── 🔗 TariffZoneRef/@ref (0..0)
+   └── 🔗 TariffZoneRef/@ref (0..n)
 📄 StopPlaceType (0..1)
 📄 Weighting (0..1)
 📁 quays (0..1)
@@ -74,7 +74,8 @@ The **StopPlace** represents a named physical or virtual location where passenge
 
 ## 4. References
 - [Quay](../Quay/Table_Quay.md) – Specific boarding/alighting positions within this StopPlace
-- [TariffZone](../TariffZone/Table_TariffZone.md) – Fare zones applicable at this StopPlace
+- [FareZone](../FareZone/Table_FareZone.md) – Fare zones the StopPlace lies in, referenced with `TariffZoneRef`; this is how zones are listed in Norway
+- [TariffZone](../TariffZone/Table_TariffZone.md) – Tariff zones applicable at this StopPlace; not used in Norway
 - [TopographicPlace](../TopographicPlace/Table_TopographicPlace.md) – City or region containing this StopPlace
 
 ## 5. Usage Notes

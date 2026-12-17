@@ -26,7 +26,7 @@
       "type": "String"
     },
     "tariffZones/TariffZoneRef/@ref": {
-      "description": "References to tariff zones",
+      "description": "References to the tariff zones or fare zones the stop place lies in",
       "type": "Reference"
     },
     "Description": {

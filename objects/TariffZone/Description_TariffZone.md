@@ -3,7 +3,7 @@
 > *→ [Glossary definition](../../guides/Glossary/Glossary.md#tariffzone)*
 
 > [!WARNING]
-> **Not used in Norway.** TariffZone has been replaced by [FareZone](../FareZone/Description_FareZone.md). It is deprecated in Entur's APIs, and as of November 2026 Entur's APIs no longer return TariffZone or TariffZoneRef. Publish fare zones as FareZone, and list a StopPlace's zones as `FareZoneRef`. TariffZone remains part of the NeTEx standard and the Nordic Profile for other users. See [Why FareZone instead of TariffZone](../FareZone/Description_FareZone.md#why-farezone-instead-of-tariffzone).
+> **Not used in Norway.** TariffZone has been replaced by [FareZone](../FareZone/Description_FareZone.md). It is deprecated in Entur's APIs, and as of November 2026 Entur's APIs no longer return TariffZone objects or references to them. Publish fare zones as FareZone. The `TariffZoneRef` element is still used: a StopPlace lists its zones with it, and in Norway each one points to a FareZone (`<TariffZoneRef ref="RUT:FareZone:4"/>`). TariffZone remains part of the NeTEx standard and the Nordic Profile for other users. See [Why FareZone instead of TariffZone](../FareZone/Description_FareZone.md#why-farezone-instead-of-tariffzone).
 
 ## 1. Purpose
 
