@@ -477,7 +477,7 @@ A logical stopping point in the timetable, used by JourneyPatterns and ServiceJo
 
 ## ServiceAlteration
 
-An enumeration on DatedServiceJourney indicating the deviation type. Allowed values: `planned`, `cancellation`, `replaced`, `extraJourney`. Omitted implies `planned`.
+An enumeration on DatedServiceJourney giving the status of that journey on its day. Allowed values: `planned`, `cancellation`, `replaced`, `extraJourney`. Omitted implies `planned`. The value describes the journey it is set on: `replaced` goes on the journey that no longer runs as planned, and the journeys that take over point to it with `replacedJourneys`.
 
 → [DatedServiceJourney table](../../objects/DatedServiceJourney/Table_DatedServiceJourney.md)
 
