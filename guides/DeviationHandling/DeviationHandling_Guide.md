@@ -27,7 +27,7 @@ In this guide you will learn:
 | `planned` (or omitted) | Runs as published. Also used for a new journey that replaces another. | `replacedJourneys` is **required** when it replaces something |
 | `cancellation` | Does not run, and **no alternative** is offered | Nothing references it |
 | `replaced` | Does not run as planned, and **one or more other DSJs take over** all or part of it | At least one other DSJ references it via `replacedJourneys` (rare exception: see check C3) |
-| `extraJourney` | Runs **in addition** to the plan | No references (pure extra), or `replacedJourneys` pointing to the journey it supplements (see 4g) |
+| `extraJourney` | Runs **in addition** to the plan | No references (pure extra), or `replacedJourneys` pointing to the journey it runs in addition to: a `planned` journey it supplements, or a `replaced` journey whose replacement it adds capacity to (see 4g) |
 
 > [!WARNING]
 > `replaced` goes on the **original** journey, not on the new one. The new journey is the one travellers should use, so it is `planned` (or omitted).
@@ -248,8 +248,10 @@ Reduced capacity (fewer carriages) is **not** a deviation in this sense. The jou
 
 When the train cannot carry everyone, add a supplementary bus. It is an `extraJourney` with `replacedJourneys` pointing to the train.
 
+An extra journey can also add capacity to a replacement. It then points to the `replaced` original, next to the planned journeys that replace it. For example, during a night closure between Oslo S and Lysaker, extra shuttle buses run between the two stations in addition to the buses and trains that replace the train.
+
 > [!NOTE]
-> **Convention.** `extraJourney` combined with `replacedJourneys` means *supplements*, not *replaces*. In NeTEx 2.0 the generic link (`DatedServiceJourneyRef`) was replaced by `replacedJourneys`, so a supplement no longer has a neutral way to point to the journey it supports. Reusing `replacedJourneys` is semantically unfortunate, but it is the only link available. Consumers must read the pair together.
+> **Convention.** `extraJourney` combined with `replacedJourneys` means *runs in addition to*, not *replaces*. The status of the referenced journey says in addition to what: `planned` is a supplement to a journey that runs, `replaced` is extra capacity in its replacement. In NeTEx 2.0 the generic link (`DatedServiceJourneyRef`) was replaced by `replacedJourneys`, so a supplement no longer has a neutral way to point to the journey it supports. Reusing `replacedJourneys` is semantically unfortunate, but it is the only link available. Consumers must read the pair together.
 
 ### 4h. Revert
 
@@ -276,7 +278,7 @@ Severity levels: **Error** must be fixed before publishing. **Warning** should b
 | C1 | Dangling reference | Every `replacedJourneys/DatedVehicleJourneyRef` resolves to an existing DSJ | Error |
 | C2 | Same day | A replacing DSJ and the DSJ it references have the same OperatingDay. Allowed to differ, but check times carefully across daylight saving changes. | Warning |
 | C3 | Replaced without replacement | A DSJ with `replaced` is referenced by at least one other DSJ. If not, consumers can only treat it as a cancellation. Rare exception: the journey is replaced by ordinary scheduled service outside the submitter's data responsibility. A [Notice](../../objects/Notice/Table_Notice.md) assigned to the DSJ, telling travellers about the alternative, is then **mandatory**. | Error unless a Notice is assigned |
-| C4 | Reference to a running journey | A DSJ that is `planned` is only referenced by `extraJourney` DSJs (supplements). A `planned` replacing journey must point to a `replaced` original. | Error |
+| C4 | Reference to a running journey | A DSJ that is `planned` is only referenced by `extraJourney` DSJs (supplements). A `planned` replacing journey must point to a `replaced` original. An `extraJourney` may point to a `planned` or a `replaced` journey. | Error |
 | C5 | Reference to a cancelled journey | A DSJ with `cancellation` is not referenced. If something replaces it, it should be `replaced`, also when the cancellation was published first. | Error |
 | C6 | Chains and self-references | A referenced original does not itself carry `replacedJourneys`. A DSJ does not reference itself. Point to the root original. | Error |
 | C7 | Coverage | The replacing DSJs together serve every stop of the original. Replacement buses often use other quays or a nearby stop place, so check this manually for now. | Info |
@@ -293,7 +295,7 @@ flowchart TD
     A{Has replacedJourneys?} -- no --> B{ServiceAlteration}
     A -- yes --> C{Own ServiceAlteration}
     C -- planned / omitted --> D[Replacing journey:<br/>target must be 'replaced']
-    C -- extraJourney --> E[Supplement:<br/>target must be 'planned']
+    C -- extraJourney --> E["In addition to:<br/>target 'planned' = supplement<br/>or 'replaced' = extra capacity"]
     C -- cancellation / replaced --> F[Conflict: a journey that does not run<br/>cannot stand in for another]
     B -- replaced --> G[Must be referenced by ≥ 1 DSJ]
     B -- cancellation --> H[Must not be referenced]
@@ -318,6 +320,7 @@ The table shows what the traveller should learn in each situation, and which fie
 | Cancellation | Train 1236 does not run, and there is no alternative. | `ServiceAlteration=cancellation`, and no DSJ references it. |
 | Extra journey | An extra departure runs today. | `ServiceAlteration=extraJourney` without `replacedJourneys`. |
 | Supplement | Train 1238 runs, and an extra bus is available. | The original is `planned`. A DSJ with `extraJourney` and `replacedJourneys` points to it. |
+| Extra capacity in a replacement | Train 1234 does not run. Besides bus B101, extra buses run Oslo S – Lillestrøm. | The original is `replaced`. The extra buses are DSJs with `extraJourney` and `replacedJourneys` pointing to it, next to the planned replacements. |
 | Revert | Train 1234 runs as planned again. | The original is back to `planned` with a higher version, and its replacements are no longer delivered. |
 | Minor change | Train 1234 does not stop at Eidsvoll today. | The DSJ version has increased. Compare the ServiceJourney of the new version with the previous one. |
 
@@ -342,7 +345,7 @@ A SIRI SX situation can explain the reason for the deviation and link the affect
 - ✅ Never hide a `replaced` journey without a pointer to its replacement. A traveller searching by train number must find the bus.
 - ✅ Show replacement buses with their own departure time and stop. These often differ from the train's (07:35 from the bus terminal, not 08:02 from platform 4).
 - ✅ Use [Notice](../../objects/Notice/Table_Notice.md) for the reason and practical text. See [Passenger Information](../PassengerInformation/PassengerInformation_Guide.md).
-- ❌ Do not present a supplement (`extraJourney` + `replacedJourneys`) as a replacement. The train still runs.
+- ❌ Do not present a supplement (`extraJourney` + `replacedJourneys` pointing to a `planned` journey) as a replacement. The train still runs.
 
 ---
 
