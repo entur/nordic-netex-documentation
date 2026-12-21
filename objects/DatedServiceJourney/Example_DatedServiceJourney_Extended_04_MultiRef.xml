@@ -4,22 +4,35 @@
   Scenario: Multiple references
   Purpose:
     - Demonstrates multiple DatedVehicleJourneyRef entries (0..*) inside replacedJourneys
-    - Shows reinforcement that targets more than one base instance
+    - Shows one replacing journey that takes over from two journeys on the same day
+      (e.g. one bus instead of two trains); both carry ServiceAlteration="replaced"
     - Keeps identifier format (refers to NP:DatedServiceJourney:*)
   Diff vs minimal (Example_DatedServiceJourney.xml):
+    + ServiceAlteration=replaced on the two original DSJs
     + replacedJourneys / DatedVehicleJourneyRef (new)
     + Multiple references (0..*)
     - DatedServiceJourneyRef (removed)
 -->
 <PublicationDelivery xmlns="http://www.netex.org.uk/netex" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:siri="http://www.siri.org.uk/siri" version="1.0">
     <PublicationTimestamp>2026-03-01T10:00:00Z</PublicationTimestamp>
-    <ParticipantRef>NP</ParticipantRef>   
+    <ParticipantRef>NP</ParticipantRef>
     <dataObjects>
         <TimetableFrame version="1" id="NP:TimetableFrame:1">
             <vehicleJourneys>
-                <DatedServiceJourney version="2" id="NP:DatedServiceJourney:MultiRef04">
-                    <ServiceAlteration>extraJourney</ServiceAlteration>
+                <!-- The two replaced journeys: they do not run as planned on this day. -->
+                <DatedServiceJourney version="2" id="NP:DatedServiceJourney:Core">
+                    <ServiceAlteration>replaced</ServiceAlteration>
                     <ServiceJourneyRef ref="NP:ServiceJourney:Core"/>
+                    <OperatingDayRef ref="NP:OperatingDay:2026-03-07"/>
+                </DatedServiceJourney>
+                <DatedServiceJourney version="2" id="NP:DatedServiceJourney:SpecialEvent">
+                    <ServiceAlteration>replaced</ServiceAlteration>
+                    <ServiceJourneyRef ref="NP:ServiceJourney:SpecialEvent"/>
+                    <OperatingDayRef ref="NP:OperatingDay:2026-03-07"/>
+                </DatedServiceJourney>
+                <!-- The replacing journey: planned, pointing back to both. -->
+                <DatedServiceJourney version="1" id="NP:DatedServiceJourney:MultiRef04">
+                    <ServiceJourneyRef ref="NP:ServiceJourney:MultiRef04"/>
                     <replacedJourneys>
                         <DatedVehicleJourneyRef ref="NP:DatedServiceJourney:Core"/>
                         <DatedVehicleJourneyRef ref="NP:DatedServiceJourney:SpecialEvent"/>
