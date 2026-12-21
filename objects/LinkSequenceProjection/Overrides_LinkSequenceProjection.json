@@ -1,0 +1,18 @@
+{
+  "_comment": "Hand-written content for Table_LinkSequenceProjection.md. Used where the ontology has no profile definition; see scripts/generate_tables.md.",
+  "fields": {
+    "@id": {
+      "type": "xsd:ID"
+    },
+    "@version": {
+      "type": "xsd:string"
+    },
+    "gml:LineString/@id": {
+      "type": "xsd:ID",
+      "description": "GML identifier of the geometry (gml:id)"
+    },
+    "gml:LineString/@srsName": {
+      "type": "xsd:anyURI"
+    }
+  }
+}

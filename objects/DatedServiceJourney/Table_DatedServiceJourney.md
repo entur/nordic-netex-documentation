@@ -21,7 +21,7 @@ DatedServiceJourney
 | [ServiceJourney](../ServiceJourney/Table_ServiceJourney.md)/@ref | ServiceJourneyRef | 1..1 | Reference to the underlying ServiceJourney template. | ServiceJourneyRef/@ref |
 | [OperatingDay](../OperatingDay/Table_OperatingDay.md)/@ref | OperatingDayRef | 1..1 | Reference to the OperatingDay anchoring the date of operation. | OperatingDayRef/@ref |
 | [TrainBlock](../TrainBlock/Table_TrainBlock.md)/@ref | BlockRef | 0..1 | Reference to an operational Block/TrainBlock. | BlockRef/@ref |
-| ServiceAlteration | ServiceAlterationEnumeration | 0..1 | Deviation type. Allowed values: `planned` · `cancellation` · `replaced` · `extraJourney`. Omitted implies `planned`. | ServiceAlteration |
-| replacedJourneys | replacedJourneys | 0..1 | Container for references to journeys being replaced or reinforced. | replacedJourneys |
-| DatedVehicleJourneyRef/@ref | DatedVehicleJourneyRef | 0..n | References to journeys being replaced/reinforced. | replacedJourneys/DatedVehicleJourneyRef/@ref |
+| ServiceAlteration | ServiceAlterationEnumeration | 0..1 | Status of this dated journey on its OperatingDay. It always describes the journey it is set on. Allowed values: `planned` · `cancellation` · `replaced` · `extraJourney`. Omitted implies `planned`. `replaced`: the journey does not run as planned, and the journeys that take over point to it with `replacedJourneys`. | ServiceAlteration |
+| replacedJourneys | replacedJourneys | 0..1 | Set on the replacing journey: the DatedServiceJourneys on the same OperatingDay that this journey replaces. Each of them has `ServiceAlteration` `replaced`. | replacedJourneys |
+| DatedVehicleJourneyRef/@ref | DatedVehicleJourneyRef | 0..n | Reference to a DatedServiceJourney that this journey replaces. The referenced journey has `ServiceAlteration` `replaced`. | replacedJourneys/DatedVehicleJourneyRef/@ref |
 

@@ -8,20 +8,24 @@ A **LinkSequenceProjection** provides the geographic representation of a Service
 
 ## 2. Structure Overview
 
+<!-- generated:structure:start -->
 ```text
-LinkSequenceProjection
- ├─ 📄 @id (1..1)
- ├─ 📄 @version (1..1)
- └─ 📁 gml:LineString (1..1)
-    ├─ 📄 @srsName (1..1)
-    └─ 📁 gml:posList (1..1)
+📄 @id (1..1)
+📄 @version (1..1)
+📁 gml:LineString (0..1)
+   ├── 📄 @id (?)
+   ├── 📄 @srsName (1..1)
+   ├── 📄 gml:pos (0..*)
+   └── 📄 gml:posList (0..1)
 ```
+<!-- generated:structure:end -->
 
 ## 3. Key Elements
 
 - **@id, @version** – Unique identifier and version label for the projection.
 - **gml:LineString** – GML geometry element describing the geographic path as a sequence of coordinates.
 - **gml:posList** – Ordered list of coordinate pairs (latitude/longitude or easting/northing) defining the line shape.
+- **gml:pos** – One coordinate pair per point, repeated in order. An alternative to `gml:posList`; both are valid GML and accepted by the profile.
 - **@srsName** – Spatial reference system identifier (e.g., `EPSG:4326` for WGS84).
 
 ## 4. References
@@ -39,7 +43,7 @@ LinkSequenceProjection
 
 ### 5b. Validation Requirements
 
-- **gml:LineString must contain a valid gml:posList** with at least two coordinate pairs.
+- **gml:LineString must contain at least two coordinate pairs**, either as one `gml:posList` or as a sequence of `gml:pos` — not both.
 - **@srsName must be declared** on the LineString element to identify the coordinate reference system.
 - **@id must follow codespace conventions** — e.g., `NP:LinkSequenceProjection:SL_001`.
 
@@ -54,4 +58,4 @@ LinkSequenceProjection
 
 See [Table_LinkSequenceProjection.md](Table_LinkSequenceProjection.md) for detailed attribute specifications.
 
-Example XML: [Example_LinkSequenceProjection.xml](Example_LinkSequenceProjection.xml)
+Example XML: [Example_LinkSequenceProjection.xml](Example_LinkSequenceProjection.xml) (`gml:posList`), [Example_LinkSequenceProjection_Pos_Observed.xml](Example_LinkSequenceProjection_Pos_Observed.xml) (`gml:pos`)

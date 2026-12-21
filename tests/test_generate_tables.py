@@ -286,6 +286,45 @@ class GeneratorTests(unittest.TestCase):
         resolved = g.resolve('Good', 'nordic', 'BlockRef/@ref', ont, {'description': 'Reference to a Block'})
         self.assertEqual(('0..0', 'Not used in NP', 'Nordic'), tuple(resolved[i] for i in (0, 2, 3)))
 
+    def test_excluded_field_is_never_conditional_and_says_not_used(self):
+        graph = Graph()
+        self.shape(graph, g.NETEX.Good, g.NETEX.tariffZones, mx=1)
+        ont = g.Ontology(base=graph, base_shapes=g.scoped_base_shapes(graph))
+        # A sub-profile still describes how it used the field.
+        ont.services[('Good', 'tariffZones')] = [('Stop Place Registry', None, None, 'FareZoneRef')]
+
+        ont.np[('Good', 'tariffZones')] = g.FieldRule(card='0..0')
+        card, _, desc, source, _ = g.resolve('Good', 'nordic', 'tariffZones', ont)
+        self.assertEqual(('0..0', 'Not used.', 'Nordic'), (card, desc, source))
+
+        ont.np[('Good', 'tariffZones')] = g.FieldRule(card='0..0', definition='Replaced by FareZone')
+        self.assertEqual('Not used. Replaced by FareZone', g.resolve('Good', 'nordic', 'tariffZones', ont)[2])
+
+        del ont.np[('Good', 'tariffZones')]
+        ont.entur[('Good', 'tariffZones')] = g.FieldRule(card='0..0', definition='Not used in Norway')
+        card, _, desc, source, _ = g.resolve('Good', 'nordic', 'tariffZones', ont)
+        self.assertEqual(('**Entur:** 0..0', 'Not used in Norway', 'Entur'), (card, desc, source))
+
+    def test_allowed_values_are_listed_nordic_first(self):
+        ont = g.Ontology(base=Graph())
+        ont.np[('Good', 'BusSubmode')] = g.FieldRule(card='0..1', definition='Bus submode', allowed=('localBus', 'schoolAndPublicServiceBus'))
+        ont.entur[('Good', 'BusSubmode')] = g.FieldRule(allowed=('localBus',))
+        self.assertEqual('Bus submode. Allowed values: `localBus`, `schoolAndPublicServiceBus`.',
+                         g.resolve('Good', 'nordic', 'BusSubmode', ont)[2])
+        # Only an Entur member restricts the values: marked as Entur's in a Nordic table.
+        del ont.np[('Good', 'BusSubmode')]
+        self.assertEqual('**Entur:** Allowed values: `localBus`.', g.resolve('Good', 'nordic', 'BusSubmode', ont)[2])
+        # An excluded field lists no values.
+        ont.np[('Good', 'BusSubmode')] = g.FieldRule(card='0..0', allowed=('localBus',))
+        self.assertEqual('Not used.', g.resolve('Good', 'nordic', 'BusSubmode', ont)[2])
+
+    def test_allowed_values_keep_the_profile_list_order(self):
+        graph = Graph()
+        graph.parse(data="""@prefix profile: <https://netex-cen.eu/profile#> .
+            [] profile:allowedValues ( "shuttleBus" "schoolAndPublicServiceBus" "unknown" ) .""", format="turtle")
+        member = next(graph.subjects(g.PROFILE.allowedValues, None))
+        self.assertEqual(('shuttleBus', 'schoolAndPublicServiceBus', 'unknown'), g.allowed_values(graph, member))
+
     def test_override_with_unknown_key_is_rejected(self):
         folder = self.root / 'Good'
         self.example(folder, '<Good id="NP:Good:1"/>')

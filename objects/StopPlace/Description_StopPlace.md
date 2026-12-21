@@ -52,7 +52,7 @@ The **StopPlace** represents a named physical or virtual location where passenge
 📄 BusSubmode (0..1)
 📄 OtherTransportModes (0..1)
 📁 tariffZones (0..1)
-   └── 🔗 TariffZoneRef/@ref (?)
+   └── 🔗 TariffZoneRef/@ref (0..n)
 📄 StopPlaceType (0..1)
 📄 Weighting (0..1)
 📁 quays (0..1)
@@ -74,7 +74,8 @@ The **StopPlace** represents a named physical or virtual location where passenge
 
 ## 4. References
 - [Quay](../Quay/Table_Quay.md) – Specific boarding/alighting positions within this StopPlace
-- [TariffZone](../TariffZone/Table_TariffZone.md) – Fare zones applicable at this StopPlace
+- [FareZone](../FareZone/Table_FareZone.md) – Fare zones the StopPlace lies in, referenced with `TariffZoneRef`; this is how zones are listed in Norway
+- [TariffZone](../TariffZone/Table_TariffZone.md) – Tariff zones applicable at this StopPlace; not used in Norway
 - [TopographicPlace](../TopographicPlace/Table_TopographicPlace.md) – City or region containing this StopPlace
 
 ## 5. Usage Notes
@@ -84,6 +85,7 @@ The **StopPlace** represents a named physical or virtual location where passenge
 - **Unique naming**: StopPlace names should be unique within the system and consistent with official transportation authority naming conventions.
 - **TransportMode requirement**: For any StopPlace with Quays, TransportMode is mandatory; omitting it creates validation failures. Multimodal parents must NOT include TransportMode.
 - **Centroid positioning**: For monomodal stops, Centroid should be positioned centrally between serving Quays; for multimodal parents, it should be at the hub center.
+- **Zones are FareZones**: `tariffZones` lists the fare zones the StopPlace lies in as `TariffZoneRef` elements. In Norway each one points to a [FareZone](../FareZone/Description_FareZone.md) (e.g. `RUT:FareZone:4`); TariffZone objects are no longer used.
 
 ### 5b. Validation Requirements
 - **Name is mandatory** – All StopPlaces must have a Name element for identification and display.
@@ -106,7 +108,7 @@ The **StopPlace** represents a named physical or virtual location where passenge
 
 ## 6. Additional Information
 
-See [Table_StopPlace.md](Table_StopPlace.md) for detailed attribute specifications, cardinality rules, and the complete element structure. See [Example_StopPlace_NP.xml](Example_StopPlace_NP.xml) for examples of monomodal and multimodal StopPlace configurations with embedded Quays.
+See [Table_StopPlace.md](Table_StopPlace.md) for detailed attribute specifications, cardinality rules, and the complete element structure. See [Example_StopPlace_NP.xml](Example_StopPlace_NP.xml) for examples of monomodal and multimodal StopPlace configurations with embedded Quays. Each StopPlace in it lists its fare zone with `TariffZoneRef`, and the FareZone it points to is included in a FareFrame.
 
 ### Example provenance
 

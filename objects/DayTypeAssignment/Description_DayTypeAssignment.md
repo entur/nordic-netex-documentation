@@ -8,16 +8,17 @@ A **DayTypeAssignment** binds a DayType to a specific date or date range (Operat
 
 ## 2. Structure Overview
 
+<!-- generated:structure:start -->
 ```text
-DayTypeAssignment
- ├─ 📄 @id (1..1)
- ├─ 📄 @version (1..1)
- ├─ 📄 @order (1..1)
- ├─ 🔗 OperatingPeriodRef/@ref (0..1)
- ├─ 📄 Date (0..1)
- ├─ 🔗 DayTypeRef/@ref (1..1)
- └─ 📄 isAvailable (1..1)
+📄 @id (1..1)
+📄 @version (1..1)
+📄 @order (1..1)
+🔗 OperatingPeriodRef/@ref (0..1)
+📄 Date (0..1)
+🔗 DayTypeRef/@ref (1..1)
+📄 isAvailable (0..1)
 ```
+<!-- generated:structure:end -->
 
 ## 3. Key Elements
 

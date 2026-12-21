@@ -151,11 +151,11 @@ Fare zones attach geographic pricing context to stops. The Nordic Profile suppor
 
 | Object | Where | How it links to stops |
 |--------|-------|----------------------|
-| `TariffZone` (legacy) | SiteFrame | Referenced *from* StopPlace via `TariffZoneRef` |
-| `FareZone` (preferred) | FareFrame | Contains `members` listing `ScheduledStopPointRef`s |
+| `TariffZone` (not used in Norway) | SiteFrame | Referenced *from* StopPlace via `TariffZoneRef` |
+| `FareZone` (preferred) | FareFrame | Contains `members` listing `ScheduledStopPointRef`s. In Norway also referenced *from* StopPlace via `TariffZoneRef` |
 
 > [!NOTE]
-> New implementations should use `FareZone`. `TariffZone` is still supported for backward compatibility but will be phased out.
+> Use `FareZone`. `TariffZone` is not used in Norway: it is deprecated in Entur's APIs, and as of November 2026 they no longer return TariffZone objects or references to them. The `TariffZoneRef` element is still used: in Norway a StopPlace lists its FareZones with it. See [Why FareZone instead of TariffZone](../../objects/FareZone/Description_FareZone.md#why-farezone-instead-of-tariffzone).
 
 ```xml
 <!-- Legacy: TariffZone referenced from StopPlace -->
@@ -163,6 +163,14 @@ Fare zones attach geographic pricing context to stops. The Nordic Profile suppor
   <Name>Oslo S</Name>
   <tariffZones>
     <TariffZoneRef ref="NP:TariffZone:Zone1"/>
+  </tariffZones>
+</StopPlace>
+
+<!-- Norway: the same TariffZoneRef element, pointing to a FareZone -->
+<StopPlace id="NP:StopPlace:OsloS" version="1">
+  <Name>Oslo S</Name>
+  <tariffZones>
+    <TariffZoneRef ref="NP:FareZone:1"/>
   </tariffZones>
 </StopPlace>
 

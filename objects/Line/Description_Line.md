@@ -6,45 +6,49 @@
 The **Line** represents a public transport service line within a ServiceFrame. It is a core organizational entity that groups together related routes and journeys providing the same public transport service (e.g., "Bus Line 5" or "Train Line 101"). A Line identifies the operator, provides visual presentation properties (colors), and serves as the container for route patterns and scheduled journeys.
 
 ## 2. Structure Overview
+<!-- generated:structure:start -->
 ```text
-Line
- ├── 📄 @id (1..1)
- ├── 📄 @version (1..1)
- ├── 📄 Name (1..1)
- ├── 📄 TransportMode (1..1)
- ├── 📁 TransportSubmode (0..1)
- │   ├── 📄 BusSubmode (0..1)
- │   ├── 📄 RailSubmode (0..1)
- │   ├── 📄 WaterSubmode (0..1)
- │   ├── 📄 TramSubmode (0..1)
- │   ├── 📄 MetroSubmode (0..1)
- │   ├── 📄 AirSubmode (0..1)
- │   ├── 📄 CoachSubmode (0..1)
- │   └── 📄 TelecabinSubmode (0..1)
- ├── 🔗 OperatorRef/@ref (1..1)
- ├── 📄 PublicCode (0..1)
- ├── 📄 PrivateCode (0..1)
- ├── 🔗 RepresentedByGroupRef/@ref (0..1)
- ├── 📄 Monitored (0..1)
- ├── 🔗 TypeOfLineRef/@ref (0..1)
- ├── 📁 AccessibilityAssessment (0..1)
- │   ├── 📄 MobilityImpairedAccess (1..1)
- │   └── 📁 limitations (0..1)
- │       └── 📄 AccessibilityLimitation (0..n)
- ├── 📁 allowedDirections (0..1)
- │   └── 📄 AllowedLineDirection (0..n)
- │       └── 🔗 DirectionRef/@ref (1..1)
- ├── 📁 documentLinks (0..1)
- │   └── 📄 InfoLink (0..n)
- └── 📁 Presentation (0..1)
-     ├── 📄 Colour (0..1)
-     └── 📄 TextColour (0..1)
+📄 @id (1..1)
+📄 @version (1..1)
+📄 Name (1..1)
+📄 TransportMode (1..1)
+📁 TransportSubmode (1..1)
+   ├── 📄 AirSubmode (0..1)
+   ├── 📄 BusSubmode (0..1)
+   ├── 📄 CoachSubmode (0..1)
+   ├── 📄 MetroSubmode (0..1)
+   ├── 📄 TramSubmode (0..1)
+   ├── 📄 TelecabinSubmode (0..1)
+   ├── 📄 RailSubmode (0..1)
+   └── 📄 WaterSubmode (0..1)
+📄 PublicCode (1..1)
+📄 PrivateCode (0..1)
+🔗 OperatorRef/@ref (1..1)
+🔗 TypeOfLineRef/@ref (0..1)
+📄 Monitored (0..1)
+🔗 RepresentedByGroupRef/@ref (1..1)
+📁 Presentation (0..1)
+   ├── 📄 Colour (0..1)
+   └── 📄 TextColour (0..1)
+📁 AccessibilityAssessment (0..1)
+   ├── 📄 @id (?)
+   └── 📄 MobilityImpairedAccess (1..1)
+📁 allowedDirections (0..1)
+   └── 📁 AllowedLineDirection (0..n)
+       ├── 📄 @id (?)
+       └── 🔗 DirectionRef/@ref (1..1)
+📁 documentLinks (0..1)
+   └── 📄 InfoLink (1..n)
 ```
+
+> [!NOTE]
+> **Manual:** AccessibilityAssessment may also carry `limitations/AccessibilityLimitation`, as on StopPlace; the Line examples do not show it.
+<!-- generated:structure:end -->
 
 ## 3. Key Elements
 - **Name**: Internal line identifier used in planning tools and administrative systems; describes the service rather than being shown to passengers.
 - **TransportMode**: Primary public transport mode for the line (e.g., `bus`, `rail`, `water`, `tram`, `metro`). Mandatory in this profile.
-- **TransportSubmode**: Optional refinement of the transport mode (e.g., `regionalBus`, `localRail`). Only one submode element should be present, matching the TransportMode.
+- **TransportSubmode**: Required refinement of the transport mode (e.g., `regionalBus`, or `local` for rail). Exactly one submode element is present, matching the TransportMode. The profile allows only some of the XSD values for each submode; the [table](Table_Line.md) lists them.
 - **OperatorRef**: Mandatory reference to the Operator responsible for running this Line; must resolve to an Operator defined in ResourceFrame.
 - **Monitored**: Boolean indicating whether the line is tracked by a real-time monitoring system (AVL/APC). Used by journey planners to show real-time data availability.
 - **TypeOfLineRef**: Reference to a TypeOfLine classification (e.g., commercial line, school line, replacement service).

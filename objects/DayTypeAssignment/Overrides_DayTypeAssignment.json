@@ -1,0 +1,14 @@
+{
+  "_comment": "Hand-written content for Table_DayTypeAssignment.md. Used where the ontology has no profile definition; see scripts/generate_tables.md.",
+  "fields": {
+    "@id": {
+      "type": "xsd:ID"
+    },
+    "@version": {
+      "type": "xsd:string"
+    },
+    "@order": {
+      "type": "xsd:integer"
+    }
+  }
+}

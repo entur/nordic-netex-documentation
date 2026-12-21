@@ -21,11 +21,6 @@
               <ServiceJourneyRef ref="NP:ServiceJourney:21_F6" version="0"/>
               <OperatingDayRef ref="NP:OperatingDay:2026-06-01"/>
             </DatedServiceJourney>
-            <DatedServiceJourney id="NP:DatedServiceJourney:21_2026-06-01_replaced" version="1">
-              <ServiceAlteration>replaced</ServiceAlteration>
-              <ServiceJourneyRef ref="NP:ServiceJourney:21_F6" version="0"/>
-              <OperatingDayRef ref="NP:OperatingDay:2026-06-01"/>
-            </DatedServiceJourney>
           </vehicleJourneys>
         </TimetableFrame>
       </frames>
